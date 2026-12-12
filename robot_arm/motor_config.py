@@ -44,7 +44,7 @@ modelsById = {
 # 実測位置・速度の監視とは別です。
 limitsById = {
     MOTOR_1_CAN_ID: {
-        "position_rad": (math.radians(-100), math.radians(100)),
+        "position_rad": (math.radians(-90), math.radians(90)),
         "velocity_rad_s": (math.radians(-2200), math.radians(2200)),
         "torque_nm": (-4.1, 4.1),
     },

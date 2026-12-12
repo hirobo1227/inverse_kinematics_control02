@@ -10,8 +10,8 @@ import numpy as np
 LENGTH_L1_M = 0.19
 LENGTH_L2_M = 0.19
 
-OFFSET_S = 0
-OFFSET_Z = 0
+OFFSET_S = 0.07
+OFFSET_Z = 0.0588
 
 MAX_OP = math.sqrt(LENGTH_L1_M**2 + LENGTH_L2_M**2 - 2 * LENGTH_L1_M * LENGTH_L2_M * math.cos(math.radians(150)))
 MIN_OP = math.sqrt(LENGTH_L1_M**2 + LENGTH_L2_M**2 - 2 * LENGTH_L1_M * LENGTH_L2_M * math.cos(math.radians(30)))
@@ -32,8 +32,8 @@ def isWithinJointLimits(angles):
 def forwardKinematics(axis1Angle_rad, axis2Angle_rad, axis3Angle_rad):
     s = LENGTH_L1_M * math.cos(axis2Angle_rad) + LENGTH_L2_M * math.cos(-axis3Angle_rad) + OFFSET_S
     z = LENGTH_L1_M * math.sin(axis2Angle_rad) + LENGTH_L2_M * math.sin(-axis3Angle_rad) + OFFSET_Z
-    x = s * math.sin(axis1Angle_rad)
-    y = s * math.cos(axis1Angle_rad)
+    x = s * math.sin(-axis1Angle_rad)
+    y = s * math.cos(-axis1Angle_rad)
 
     return x, y, z
 
@@ -77,13 +77,13 @@ def inverseKinmatics(x, y, z):
 
 def jacobianTranspose(axis1Angle_rad, axis2Angle_rad, axis3Angle_rad):
     s = LENGTH_L1_M * math.cos(axis2Angle_rad) + LENGTH_L2_M * math.cos(-axis3Angle_rad) + OFFSET_S
-    a = s * math.cos(axis1Angle_rad)
+    a = -s * math.cos(axis1Angle_rad)
     b = -s * math.sin(axis1Angle_rad)
     c = 0
-    d = -LENGTH_L1_M * math.sin(axis1Angle_rad) * math.sin(axis2Angle_rad)
+    d = LENGTH_L1_M * math.sin(axis1Angle_rad) * math.sin(axis2Angle_rad)
     e = -LENGTH_L1_M * math.cos(axis1Angle_rad) * math.sin(axis2Angle_rad)
     f = LENGTH_L1_M * math.cos(axis2Angle_rad)
-    g = -LENGTH_L2_M * math.sin(axis1Angle_rad) * math.sin(axis3Angle_rad)
+    g = LENGTH_L2_M * math.sin(axis1Angle_rad) * math.sin(axis3Angle_rad)
     h = -LENGTH_L2_M * math.cos(axis1Angle_rad) * math.sin(axis3Angle_rad)
     i = -LENGTH_L2_M * math.cos(axis3Angle_rad)
 
