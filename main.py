@@ -19,23 +19,29 @@ MAX_SPEED_Y_M = 0.3
 MAX_SPEED_Z_M = 0.3
 MAX_SPEED_EE_RAD_S = 35
 
+MIN_X_M = -0.15
+MAX_X_M = 0.15
+MIN_Y_M = 0.17
+MAX_Y_M = 0.40
+MIN_Z_M = 0.03
+MAX_Z_M = 0.30
+
 def main():
     try:
         with PS5Controller() as controller:
             print(controller.name)
 
+            #モータとCAN通信を行うためのオブジェクトを作成
             transport = CanTransport(channel="can0")
             motorController = None
 
             try:
-                
+                #モータの仕様と制限値を使って、制御命令を送るためのオブジェクトを作成
                 motorController = MotorController(
                     transport,
                     modelsById,
                     limitsById,
                 )
-
-                firstTime = True
 
                 motorIds = [
                     MOTOR_1_CAN_ID,
@@ -44,6 +50,7 @@ def main():
                     MOTOR_4_CAN_ID,
                 ]
 
+                firstTime = True
                 previousTime = time.monotonic()
 
                 while True:
@@ -54,7 +61,7 @@ def main():
                         m3State = transport.read_motor(MOTOR_3_CAN_ID, timeout_s=0.1)
                         m4State = transport.read_motor(MOTOR_4_CAN_ID, timeout_s=0.1)
                     except TimeoutError as error:
-                        print("受信タイムアウト: {error}")
+                        print(f"受信タイムアウト: {error}")
 
                         break
 
@@ -91,6 +98,7 @@ def main():
                     targetSpeed_y = -leftStick_y * MAX_SPEED_Y_M
                     targetSpeed_z = -rightStick_y * MAX_SPEED_Z_M
 
+
                     if(rightPushAxis):
                         targetSpeed_ee = rightPushAxis * -MAX_SPEED_EE_RAD_S
                     elif(leftPushAxis):
@@ -105,11 +113,23 @@ def main():
 
                     #print(targetPosition_x, targetPosition_y, targetPosition_z)
 
+                    candidate_x = targetPosition_x + targetSpeed_x * dt
+                    candidate_x = max(MIN_X_M, min(MAX_X_M, candidate_x))
+
+                    candidate_y = targetPosition_y + targetSpeed_y * dt
+                    candidate_y = max(MIN_Y_M, min(MAX_Y_M, candidate_y))
+
+                    candidate_z = targetPosition_z + targetSpeed_z * dt
+                    candidate_z = max(MIN_Z_M, min(MAX_Z_M, candidate_z))
+
                     candidatePosition = (
-                        targetPosition_x + targetSpeed_x * dt,
-                        targetPosition_y + targetSpeed_y * dt,
-                        targetPosition_z + targetSpeed_z * dt,
+                        candidate_x,
+                        candidate_y,
+                        candidate_z,
                     )
+
+                 
+                    print(targetPosition_x, targetPosition_y, targetPosition_z)
 
                     angles = inverseKinmatics(*candidatePosition)
                     
@@ -123,7 +143,7 @@ def main():
                             position_rad=targetAxis1Angle_rad,
                             velocity_rad_s=0.0,
                             kp=20.0,
-                            kd=3.0,
+                            kd=3.5,
                             torque_nm=0.0,
                         )
                         motorController.command_motor(
@@ -144,12 +164,12 @@ def main():
                         )
                         motorController.command_motor(
                             can_id=MOTOR_4_CAN_ID,
-                            position_rad=targetAxis1Angle_rad,
+                            position_rad=-targetAxis1Angle_rad,
                             #position_rad=0.0,
                             #velocity_rad_s=targetSpeed_ee,
                             velocity_rad_s=0.0,
-                            kp=3.0,
-                            kd=0.1,
+                            kp=10.0,
+                            kd=1,
                             torque_nm=0.0,
                         )
 
